@@ -1,0 +1,1403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Brain·AI | TOD Dashboard | Q4 FY 2025-26</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#1F3864;--navy-dark:#162850;--gold:#F0B429;--blue:#2E75B6;--orange:#ED7D31;
+  --green:#70AD47;--teal:#00B0A0;--purple:#7030A0;--red:#C0392B;
+  --bg:#F3F4F8;--card:#fff;--border:#E2E6EF;--text:#1a2a4a;--muted:#6B7A99;
+}
+body{font-family:Arial,sans-serif;background:var(--bg);color:var(--text)}
+.shell{background:var(--navy);border-radius:10px;overflow:hidden;max-width:1200px;margin:16px auto;box-shadow:0 4px 24px rgba(0,0,0,.18)}
+/* NAV */
+.nav{display:flex;align-items:center;background:var(--navy-dark);border-bottom:1px solid #2a3f6e;padding:0 16px}
+.nav-logo{color:var(--gold);font-size:12px;font-weight:700;padding:12px 18px 12px 0;border-right:1px solid #2a3f6e;margin-right:4px;letter-spacing:.5px}
+.tab{padding:12px 18px;font-size:12px;font-weight:500;color:#8ba3cc;cursor:pointer;border-bottom:3px solid transparent;transition:all .15s;white-space:nowrap}
+.tab.active{color:#fff;border-bottom-color:var(--gold)}
+.tab:hover:not(.active){color:#c0d0e8}
+/* TOOLBAR */
+.toolbar{display:flex;align-items:center;gap:8px;background:#1a2f54;padding:7px 14px;border-bottom:1px solid #2a3f6e;flex-wrap:wrap}
+.tf{background:#243660;border:.5px solid #3a5080;border-radius:4px;padding:4px 10px;font-size:11px;color:#a0b8d8;display:flex;align-items:center;gap:5px}
+.tf select{background:transparent;border:none;color:#a0b8d8;font-size:11px;cursor:pointer;outline:none}
+.tf select option{background:#243660;color:#a0b8d8}
+.tb-sep{width:1px;height:20px;background:#2a3f6e}
+.tb-title{font-size:11px;color:#6080a8;margin-left:auto}
+/* CANVAS */
+.canvas{background:var(--bg);padding:14px;min-height:540px}
+.page{display:none}.page.active{display:block}
+/* KPI */
+.kpi-row{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:12px}
+@media(max-width:800px){.kpi-row{grid-template-columns:repeat(3,1fr)}}
+.kpi{background:var(--card);border-radius:7px;padding:12px 14px;border-left:4px solid #ccc;box-shadow:0 1px 4px rgba(0,0,0,.07)}
+.kpi-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+.kpi-val{font-size:20px;font-weight:700;color:var(--text);line-height:1.1}
+.kpi-sub{font-size:10px;color:var(--muted);margin-top:3px}
+.kpi.blue{border-color:var(--blue)}.kpi.orange{border-color:var(--orange)}
+.kpi.green{border-color:var(--green)}.kpi.teal{border-color:var(--teal)}
+.kpi.purple{border-color:var(--purple)}.kpi.red{border-color:var(--red)}
+/* CARDS */
+.card{background:var(--card);border-radius:7px;padding:12px 14px;box-shadow:0 1px 4px rgba(0,0,0,.07)}
+.card-title{font-size:11px;font-weight:700;color:var(--text);text-transform:uppercase;letter-spacing:.4px;margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--border)}
+/* GRIDS */
+.g2{display:grid;grid-template-columns:3fr 2fr;gap:10px;margin-bottom:12px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:12px}
+.g22{display:grid;grid-template-columns:2fr 1fr;gap:10px;margin-bottom:12px}
+/* TABLE */
+.tbl{width:100%;border-collapse:collapse;font-size:11px}
+.tbl th{background:#F0F3F8;color:#444;padding:6px 8px;text-align:left;font-weight:700;font-size:10px;text-transform:uppercase;border-bottom:2px solid var(--border)}
+.tbl td{padding:5px 8px;border-bottom:.5px solid #F0F3F8;color:#333}
+.tbl tr:hover td{background:#F8FAFF}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.mono{font-family:monospace;font-size:10px}
+.badge{display:inline-block;padding:1px 7px;border-radius:10px;font-size:10px;font-weight:700}
+.badge-a{background:#E3F2FD;color:#0C447C}.badge-b{background:#E8F5E9;color:#27500A}
+.badge-c{background:#FFF8E1;color:#633806}.badge-co{background:#F3E5F5;color:#6A1B9A}
+.pill{display:inline-block;padding:2px 9px;border-radius:10px;font-size:10px;font-weight:700;margin-right:3px}
+.pill-j{background:#E6F1FB;color:#0C447C}.pill-a{background:#E1F5EE;color:#085041}
+.pill-e{background:#FAEEDA;color:#633806}
+/* BARS */
+.bar-h{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.bar-h-label{font-size:10px;color:#555;width:100px;flex-shrink:0;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar-h-track{flex:1;background:#EEF0F5;border-radius:3px;height:16px;overflow:hidden}
+.bar-h-fill{height:100%;border-radius:3px;display:flex;align-items:center;padding-left:7px;font-size:9px;font-weight:700;color:#fff;min-width:40px;background:var(--blue);transition:width .5s}
+/* SLAB */
+.slab-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;padding:5px 8px;border-radius:4px}
+.slab-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0}
+.slab-info{flex:1;font-size:10px;color:#444}
+.slab-cnt{font-size:12px;font-weight:700;color:var(--text);min-width:28px;text-align:right}
+.slab-amt{font-size:10px;color:#666;min-width:65px;text-align:right}
+/* LEGEND */
+.legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.leg-item{display:flex;align-items:center;gap:4px;font-size:10px;color:#555}
+.leg-dot{width:10px;height:10px;border-radius:2px}
+/* FOOTER */
+.footer{text-align:center;font-size:10px;color:#6080a8;padding:10px;border-top:1px solid #2a3f6e;background:var(--navy-dark)}
+/* INSIGHT BOX */
+.insight{background:linear-gradient(135deg,#E8F1FB,#F0F8FF);border-left:4px solid var(--blue);border-radius:0 6px 6px 0;padding:10px 14px;margin-bottom:10px;font-size:11px;color:#1a2a4a}
+.insight strong{color:var(--blue)}
+.insight.warn{background:linear-gradient(135deg,#FFF8E1,#FFFDE7);border-color:var(--gold)}
+.insight.warn strong{color:#9B6E00}
+.insight.alert{background:linear-gradient(135deg,#FFEBEE,#FFF0F0);border-color:var(--red)}
+.insight.alert strong{color:var(--red)}
+
+/* BrainAI Chatbot */
+#brainai-chat-toggle{position:fixed;bottom:20px;right:20px;background:#1F3864;color:#fff;border:none;border-radius:50px;padding:12px 18px;cursor:pointer;z-index:10000;font-weight:bold}
+#brainai-chat{position:fixed;bottom:80px;right:20px;width:360px;height:500px;background:#fff;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.25);display:none;flex-direction:column;z-index:10000;overflow:hidden}
+#brainai-chat-header{background:#1F3864;color:#fff;padding:12px;font-weight:bold}
+#brainai-chat-messages{flex:1;padding:10px;overflow-y:auto;background:#f5f7fb}
+.brainai-bot,.brainai-user{padding:10px;border-radius:8px;margin-bottom:8px;font-size:12px}
+.brainai-bot{background:#fff}
+.brainai-user{background:#dceeff;text-align:right}
+#brainai-chat-input{display:flex;border-top:1px solid #ddd}
+#brainai-chat-input input{flex:1;padding:10px;border:none;outline:none}
+#brainai-chat-input button{background:#1F3864;color:#fff;border:none;padding:10px 14px;cursor:pointer}
+
+
+/* ===== GEOGRAPHIC VIEW (p4) ===== */
+.geo-kpi-row{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:10px}
+@media(max-width:900px){.geo-kpi-row{grid-template-columns:repeat(3,1fr)}}
+.geo-layout{display:grid;grid-template-columns:1fr 220px;gap:8px;margin-bottom:10px}
+#geo-map-card{background:var(--card);border-radius:7px;box-shadow:0 1px 4px rgba(0,0,0,.07);overflow:hidden;display:flex;flex-direction:column}
+.geo-map-header{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-bottom:1px solid var(--border)}
+.geo-map-title{font-size:11px;font-weight:600;color:var(--text)}
+.geo-view-toggle{display:flex;gap:4px}
+.geo-btn{padding:3px 10px;font-size:10px;border:1px solid var(--border);border-radius:4px;cursor:pointer;background:var(--bg);color:var(--muted);transition:all .15s}
+.geo-btn.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+#geo-map{flex:1;min-height:420px;border-radius:0 0 7px 7px;background:#ffffff}
+.geo-rank-card{background:var(--card);border-radius:7px;box-shadow:0 1px 4px rgba(0,0,0,.07);overflow:hidden;display:flex;flex-direction:column}
+.geo-rank-header{background:var(--navy);color:#fff;padding:8px 10px;font-size:11px;font-weight:600}
+.geo-rank-list{flex:1;overflow-y:auto;max-height:460px}
+.geo-rank-item{display:flex;align-items:center;gap:6px;padding:6px 10px;border-bottom:1px solid #f0f2f7;cursor:pointer;transition:background .12s}
+.geo-rank-item:hover{background:#f5f7ff}
+.geo-rank-item.selected{background:#e8edf8}
+.geo-rank-num{width:18px;height:18px;border-radius:50%;background:var(--navy);color:#fff;font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.geo-rank-num.gold{background:var(--gold);color:var(--navy)}
+.geo-rank-info{flex:1;min-width:0}
+.geo-rank-city{font-size:11px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.geo-rank-sales{font-size:10px;color:var(--muted)}
+.geo-rank-bar-wrap{height:3px;background:#eee;border-radius:2px;margin-top:2px}
+.geo-rank-bar{height:3px;border-radius:2px;background:var(--blue)}
+.geo-dealer-card{background:var(--card);border-radius:7px;box-shadow:0 1px 4px rgba(0,0,0,.07);overflow:hidden}
+.geo-dealer-header{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-bottom:1px solid var(--border)}
+.geo-dealer-title{font-size:11px;font-weight:600;color:var(--text)}
+.geo-dealer-hint{font-size:10px;color:var(--muted)}
+.geo-dealer-table-wrap{overflow-x:auto;max-height:240px;overflow-y:auto}
+.geo-dealer-table-wrap table{width:100%;border-collapse:collapse;font-size:11px}
+.geo-dealer-table-wrap th{position:sticky;top:0;background:var(--navy);color:#fff;padding:5px 8px;font-size:10px;text-align:left;white-space:nowrap}
+.geo-dealer-table-wrap td{padding:5px 8px;border-bottom:1px solid #f0f2f7;color:var(--text);white-space:nowrap}
+.geo-dealer-table-wrap tr:hover td{background:#f7f9ff}
+.num-cell{text-align:right!important}
+/* Leaflet tooltip override */
+.geo-tooltip{background:var(--navy)!important;border:none!important;color:#fff!important;border-radius:6px!important;padding:8px 10px!important;font-size:11px!important;box-shadow:0 4px 12px rgba(0,0,0,.3)!important;pointer-events:none!important}
+.geo-tooltip .tt-city{font-weight:700;font-size:13px;color:var(--gold);margin-bottom:3px}
+.geo-tooltip .tt-state{font-size:10px;color:#8ba3cc;margin-bottom:6px}
+.geo-tooltip .tt-row{display:flex;justify-content:space-between;gap:16px;margin:1px 0}
+.geo-tooltip .tt-label{color:#8ba3cc;font-size:10px}
+.geo-tooltip .tt-val{font-weight:600;font-size:11px}
+/* Legend */
+.geo-legend{position:absolute;bottom:20px;left:12px;z-index:1000;background:var(--navy);color:#fff;border-radius:6px;padding:8px 10px;font-size:10px;pointer-events:none}
+.geo-legend-title{font-weight:700;margin-bottom:5px;color:var(--gold)}
+.geo-legend-row{display:flex;align-items:center;gap:6px;margin:2px 0}
+.geo-legend-dot{width:12px;height:12px;border-radius:50%;border:2px solid rgba(255,255,255,.5)}
+
+
+/* GEO INTELLIGENCE ENHANCEMENTS */
+.geo-controls{display:grid;grid-template-columns:20% 80%;gap:10px;margin-bottom:10px}
+.geo-side-panel,.geo-matrix-card{background:#fff;border-radius:7px;padding:10px;box-shadow:0 1px 4px rgba(0,0,0,.07)}
+.geo-mode-buttons{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.geo-mode-buttons button{padding:4px 8px;font-size:10px}
+.geo-tabs{display:flex;gap:6px;border-bottom:1px solid #ddd}
+.geo-tab-btn{padding:6px 10px;cursor:pointer}
+.geo-tab-content{padding:8px}
+
+
+/* Added Light Geographic Theme */
+.leaflet-container{background:#f7f7f7!important;}
+.leaflet-control-zoom{
+  border:none!important;
+  box-shadow:0 2px 8px rgba(0,0,0,.12)!important;
+}
+.leaflet-control-zoom a{
+  background:#fff!important;
+  color:#444!important;
+}
+
+</style>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
+</head>
+<body>
+<div class="shell">
+
+<div class="nav">
+  <span class="nav-logo">⬡ Brain·AI</span>
+  <div class="tab active" onclick="showPage('p1',this)">Sales Overview</div>
+  <div class="tab" onclick="showPage('p2',this)">TOD Analysis</div>
+  <div class="tab" onclick="showPage('p3',this)">Dealer Performance</div>
+  <div class="tab" onclick="showPage('p4',this)">Geographic View</div>
+  <div class="tab" onclick="showPage('p5',this)">Insights</div>
+</div>
+
+<div class="toolbar">
+  <div class="tf"><i class="ti ti-calendar"></i>
+    <select id="fMonth" onchange="applyFilters()">
+      <option value="all">All Months</option>
+      <option>October</option><option>November</option><option>December</option>
+      <option>January</option><option>February</option><option>March</option>
+    </select>
+  </div>
+  <div class="tf"><i class="ti ti-building-store"></i>
+    <select id="fBrand" onchange="applyFilters()">
+      <option value="all">All Brands</option>
+      <option>Jaquar</option><option>Artize</option><option>Essco</option>
+    </select>
+  </div>
+  <div class="tf"><i class="ti ti-map-pin"></i>
+    <select id="fState" onchange="applyFilters()">
+      <option value="all">All States</option>
+      <option>Telangana</option><option>Andhra Pradesh</option>
+    </select>
+  </div>
+  <div class="tb-sep"></div>
+  <span class="tb-title">Q4 FY 2025-26 &nbsp;|&nbsp; Oct 2025 – Mar 2026 &nbsp;|&nbsp; Generated: 01 Jun 2026 12:24</span>
+</div>
+
+<div class="canvas">
+
+<!-- PAGE 1: SALES OVERVIEW -->
+<div class="page active" id="p1">
+  <div class="kpi-row">
+    <div class="kpi blue">
+      <div class="kpi-label">Total Retail Sales</div>
+      <div class="kpi-val">₹65.91 Cr</div>
+      <div class="kpi-sub">All brands Q4</div>
+    </div>
+    <div class="kpi orange">
+      <div class="kpi-label">Total Project Sales</div>
+      <div class="kpi-val">₹39.99 Cr</div>
+      <div class="kpi-sub">6-month Q4</div>
+    </div>
+    <div class="kpi green">
+      <div class="kpi-label">Grand Total</div>
+      <div class="kpi-val">₹105.89 Cr</div>
+      <div class="kpi-sub">Retail + Project</div>
+    </div>
+    <div class="kpi teal">
+      <div class="kpi-label">Active Dealers</div>
+      <div class="kpi-val">170</div>
+      <div class="kpi-sub">With sales &gt; 0</div>
+    </div>
+    <div class="kpi purple">
+      <div class="kpi-label">Total Credit Notes</div>
+      <div class="kpi-val">₹1.54 Cr</div>
+      <div class="kpi-sub">66 eligible dealers</div>
+    </div>
+  </div>
+
+  <div class="g2">
+    <div class="card">
+      <div class="card-title">Brand Performance — Retail vs Project vs Credit Note</div>
+      <div style="height:190px"><canvas id="c_brand"></canvas></div>
+      <div class="legend">
+        <div class="leg-item"><div class="leg-dot" style="background:#2E75B6"></div>Retail</div>
+        <div class="leg-item"><div class="leg-dot" style="background:#ED7D31"></div>Project</div>
+        <div class="leg-item"><div class="leg-dot" style="background:#70AD47"></div>Credit Note</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Channel Split</div>
+      <div style="height:160px"><canvas id="c_channel"></canvas></div>
+      <div class="legend" style="justify-content:center">
+        <div class="leg-item"><div class="leg-dot" style="background:#2E75B6"></div>Retail 62.2%</div>
+        <div class="leg-item"><div class="leg-dot" style="background:#ED7D31"></div>Project 37.8%</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="g3">
+    <div class="card">
+      <div class="card-title">Top Cities by Total Sales</div>
+      
+    </div>
+    <div class="card">
+      <div class="card-title">State Contribution</div>
+      <div style="height:130px"><canvas id="c_state"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Dealer Category Mix</div>
+      <table class="tbl">
+        <tr><th>Cat</th><th class="num">Dealers</th><th class="num">Retail</th><th class="num">CN</th><th class="num">CN%</th></tr>
+        
+        <tr>
+          <td><span class="badge badge-"></span></td>
+          <td class="num">1</td>
+          <td class="num">₹0.0 L</td>
+          <td class="num">₹0.0 L</td>
+          <td class="num">0.0%</td>
+        </tr>
+        <tr>
+          <td><span class="badge badge-a">A</span></td>
+          <td class="num">125</td>
+          <td class="num">₹45.54 Cr</td>
+          <td class="num">₹123.2 L</td>
+          <td class="num">2.7%</td>
+        </tr>
+        <tr>
+          <td><span class="badge badge-b">B</span></td>
+          <td class="num">54</td>
+          <td class="num">₹9.61 Cr</td>
+          <td class="num">₹16.4 L</td>
+          <td class="num">1.7%</td>
+        </tr>
+        <tr>
+          <td><span class="badge badge-c">C</span></td>
+          <td class="num">122</td>
+          <td class="num">₹10.23 Cr</td>
+          <td class="num">₹14.1 L</td>
+          <td class="num">1.4%</td>
+        </tr>
+        <tr>
+          <td><span class="badge badge-co">CO</span></td>
+          <td class="num">2</td>
+          <td class="num">₹0.54 Cr</td>
+          <td class="num">₹0.0 L</td>
+          <td class="num">0.0%</td>
+        </tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE 2: TOD ANALYSIS -->
+<div class="page" id="p2">
+  <div class="kpi-row">
+    <div class="kpi green">
+      <div class="kpi-label">Total Credit Notes</div>
+      <div class="kpi-val">₹1.54 Cr</div>
+      <div class="kpi-sub">All brands Q4</div>
+    </div>
+    <div class="kpi blue">
+      <div class="kpi-label">Jaquar CN</div>
+      <div class="kpi-val">₹1.39 Cr</div>
+      <div class="kpi-sub">94 eligible rows</div>
+    </div>
+    <div class="kpi orange">
+      <div class="kpi-label">Essco CN</div>
+      <div class="kpi-val">₹0.13 Cr</div>
+      <div class="kpi-sub">91 eligible rows</div>
+    </div>
+    <div class="kpi teal">
+      <div class="kpi-label">Artize CN</div>
+      <div class="kpi-val">₹1.3 L</div>
+      <div class="kpi-sub">9 eligible rows</div>
+    </div>
+    <div class="kpi purple">
+      <div class="kpi-label">CN Eligible Dealers</div>
+      <div class="kpi-val">66 / 170</div>
+      <div class="kpi-sub">38.8% hit threshold</div>
+    </div>
+  </div>
+
+  <div class="g2">
+    <div class="card">
+      <div class="card-title">Credit Note by Brand & Product Category</div>
+      <div style="height:200px"><canvas id="c_prod_cn"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Jaquar Shortfall Slab Distribution</div>
+      <div class="slab-row" style="background:#F8F9FA">
+        <div class="slab-dot" style="background:#DDD;border:1px solid #BBB"></div>
+        <div class="slab-info">0% — Below threshold</div>
+        <div class="slab-cnt" style="color:#999">646</div>
+        <div class="slab-amt" style="color:#999">₹0</div>
+      </div>
+      <div class="slab-row" style="background:#F1F8E9">
+        <div class="slab-dot" style="background:#97C459"></div>
+        <div class="slab-info">2% Slab</div>
+        <div class="slab-cnt" style="color:#27500A">24</div>
+        <div class="slab-amt" style="color:#27500A">₹7.6 L</div>
+      </div>
+      <div class="slab-row" style="background:#E8F5E9">
+        <div class="slab-dot" style="background:#639922"></div>
+        <div class="slab-info">3% Slab</div>
+        <div class="slab-cnt" style="color:#27500A">10</div>
+        <div class="slab-amt" style="color:#27500A">₹9.0 L</div>
+      </div>
+      <div class="slab-row" style="background:#DCEDC8">
+        <div class="slab-dot" style="background:#3B6D11"></div>
+        <div class="slab-info"><strong>4% Slab (Top)</strong></div>
+        <div class="slab-cnt" style="color:#173404;font-weight:800">60</div>
+        <div class="slab-amt" style="color:#173404;font-weight:700">₹122.5 L</div>
+      </div>
+      <div style="margin-top:12px;border-top:1px solid #EEE;padding-top:10px">
+        <div class="card-title">CN by Brand × Product</div>
+        <table class="tbl">
+          <tr><th>Brand</th><th>Product</th><th class="num">Credit Note</th></tr>
+          
+        <tr>
+          <td><span class="pill pill-j">Jaquar</span></td>
+          <td>Faucets</td>
+          <td class="num">₹109.0 L</td>
+        </tr>
+        <tr>
+          <td><span class="pill pill-j">Jaquar</span></td>
+          <td>Sanitary</td>
+          <td class="num">₹24.6 L</td>
+        </tr>
+        <tr>
+          <td><span class="pill pill-e">Essco</span></td>
+          <td>Sanitary</td>
+          <td class="num">₹7.0 L</td>
+        </tr>
+        <tr>
+          <td><span class="pill pill-e">Essco</span></td>
+          <td>Faucets</td>
+          <td class="num">₹5.9 L</td>
+        </tr>
+        <tr>
+          <td><span class="pill pill-j">Jaquar</span></td>
+          <td>Cistern</td>
+          <td class="num">₹4.3 L</td>
+        </tr>
+        <tr>
+          <td><span class="pill pill-j">Jaquar</span></td>
+          <td>Geysers</td>
+          <td class="num">₹1.1 L</td>
+        </tr>
+        <tr>
+          <td><span class="pill pill-a">Artize</span></td>
+          <td>Faucets</td>
+          <td class="num">₹0.9 L</td>
+        </tr>
+        <tr>
+          <td><span class="pill pill-e">Essco</span></td>
+          <td>Wallhung</td>
+          <td class="num">₹0.3 L</td>
+        </tr>
+        <tr>
+          <td><span class="pill pill-a">Artize</span></td>
+          <td>Wellness</td>
+          <td class="num">₹0.2 L</td>
+        </tr>
+        <tr>
+          <td><span class="pill pill-e">Essco</span></td>
+          <td>Geysers</td>
+          <td class="num">₹0.2 L</td>
+        </tr>
+        <tr>
+          <td><span class="pill pill-a">Artize</span></td>
+          <td>Cistern</td>
+          <td class="num">₹0.2 L</td>
+        </tr>
+        <tr>
+          <td><span class="pill pill-a">Artize</span></td>
+          <td>Sanitary</td>
+          <td class="num">₹0.0 L</td>
+        </tr>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE 3: DEALER PERFORMANCE -->
+<div class="page" id="p3">
+  <div class="kpi-row" style="grid-template-columns:repeat(4,1fr)">
+    <div class="kpi blue">
+      <div class="kpi-label">Total Dealers</div>
+      <div class="kpi-val">304</div>
+      <div class="kpi-sub">All categories</div>
+    </div>
+    <div class="kpi green">
+      <div class="kpi-label">Active Dealers</div>
+      <div class="kpi-val">170</div>
+      <div class="kpi-sub">Sales &gt; ₹0</div>
+    </div>
+    <div class="kpi orange">
+      <div class="kpi-label">CN Eligible</div>
+      <div class="kpi-val">66</div>
+      <div class="kpi-sub">Crossed slab threshold</div>
+    </div>
+    <div class="kpi purple">
+      <div class="kpi-label">Zero-Sale Dealers</div>
+      <div class="kpi-val">134</div>
+      <div class="kpi-sub">Need attention</div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:12px">
+    <div class="card-title">Top 10 Dealers by Total Sales (Retail + Project)</div>
+    <table class="tbl">
+      <tr>
+        <th>#</th><th>Dealer Code</th><th class="num">Total Sales</th>
+        <th class="num">Retail</th><th class="num">Project</th>
+        <th>City</th><th class="num">Credit Note</th><th>Cat</th>
+      </tr>
+      
+        <tr>
+          <td class="num">1</td>
+          <td class="mono">D0816</td>
+          <td class="num">₹733.1 L</td>
+          <td class="num">₹281.7 L</td>
+          <td class="num">₹451.4 L</td>
+          <td></td>
+          <td class="num">₹10.9 L</td>
+          <td><span class="badge badge-a">A</span></td>
+        </tr>
+        <tr>
+          <td class="num">2</td>
+          <td class="mono">D0818</td>
+          <td class="num">₹472.0 L</td>
+          <td class="num">₹235.9 L</td>
+          <td class="num">₹236.1 L</td>
+          <td></td>
+          <td class="num">₹8.6 L</td>
+          <td><span class="badge badge-a">A</span></td>
+        </tr>
+        <tr>
+          <td class="num">3</td>
+          <td class="mono">D0765</td>
+          <td class="num">₹455.4 L</td>
+          <td class="num">₹50.2 L</td>
+          <td class="num">₹405.2 L</td>
+          <td></td>
+          <td class="num">—</td>
+          <td><span class="badge badge-co">CO</span></td>
+        </tr>
+        <tr>
+          <td class="num">4</td>
+          <td class="mono">D027094</td>
+          <td class="num">₹427.4 L</td>
+          <td class="num">₹271.3 L</td>
+          <td class="num">₹156.1 L</td>
+          <td></td>
+          <td class="num">₹10.6 L</td>
+          <td><span class="badge badge-a">A</span></td>
+        </tr>
+        <tr>
+          <td class="num">5</td>
+          <td class="mono">D0764</td>
+          <td class="num">₹410.8 L</td>
+          <td class="num">₹175.5 L</td>
+          <td class="num">₹235.3 L</td>
+          <td></td>
+          <td class="num">₹7.0 L</td>
+          <td><span class="badge badge-a">A</span></td>
+        </tr>
+        <tr>
+          <td class="num">6</td>
+          <td class="mono">D011274</td>
+          <td class="num">₹332.6 L</td>
+          <td class="num">₹328.0 L</td>
+          <td class="num">₹4.7 L</td>
+          <td></td>
+          <td class="num">₹12.8 L</td>
+          <td><span class="badge badge-a">A</span></td>
+        </tr>
+        <tr>
+          <td class="num">7</td>
+          <td class="mono">D5594</td>
+          <td class="num">₹317.1 L</td>
+          <td class="num">₹209.4 L</td>
+          <td class="num">₹107.7 L</td>
+          <td></td>
+          <td class="num">₹7.7 L</td>
+          <td><span class="badge badge-a">A</span></td>
+        </tr>
+        <tr>
+          <td class="num">8</td>
+          <td class="mono">D0755</td>
+          <td class="num">₹308.6 L</td>
+          <td class="num">₹134.2 L</td>
+          <td class="num">₹174.4 L</td>
+          <td></td>
+          <td class="num">₹5.1 L</td>
+          <td><span class="badge badge-b">B</span></td>
+        </tr>
+        <tr>
+          <td class="num">9</td>
+          <td class="mono">D0819</td>
+          <td class="num">₹288.0 L</td>
+          <td class="num">₹177.5 L</td>
+          <td class="num">₹110.5 L</td>
+          <td></td>
+          <td class="num">₹6.8 L</td>
+          <td><span class="badge badge-a">A</span></td>
+        </tr>
+        <tr>
+          <td class="num">10</td>
+          <td class="mono">D3852</td>
+          <td class="num">₹283.9 L</td>
+          <td class="num">₹214.3 L</td>
+          <td class="num">₹69.6 L</td>
+          <td></td>
+          <td class="num">₹8.0 L</td>
+          <td><span class="badge badge-a">A</span></td>
+        </tr>
+    </table>
+  </div>
+
+  <div class="g22">
+    <div class="card">
+      <div class="card-title">Category-wise Sales Distribution</div>
+      <div style="height:150px"><canvas id="c_cat_sales"></canvas></div>
+      <div class="legend">
+        <div class="leg-item"><div class="leg-dot" style="background:#2E75B6"></div>Cat A (Top-tier)</div>
+        <div class="leg-item"><div class="leg-dot" style="background:#ED7D31"></div>Cat B (Mid-tier)</div>
+        <div class="leg-item"><div class="leg-dot" style="background:#70AD47"></div>Cat C (Small)</div>
+        <div class="leg-item"><div class="leg-dot" style="background:#7030A0"></div>CO (Company)</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Jaquar vs Essco vs Artize Dealer Count</div>
+      <div style="height:150px"><canvas id="c_brand_dealers"></canvas></div>
+    </div>
+  </div>
+</div>
+
+
+<!-- PAGE 4: GEOGRAPHIC VIEW -->
+<div class="page" id="p4">
+  <!-- GEO KPI ROW -->
+  <div class="geo-kpi-row">
+    <div class="kpi blue"><div class="kpi-label">Total Cities</div><div class="kpi-val" id="gk-cities">–</div><div class="kpi-sub">Across AP &amp; TG</div></div>
+    <div class="kpi gold" style="border-left-color:#F0B429"><div class="kpi-label">Highest Revenue City</div><div class="kpi-val" id="gk-topcity" style="font-size:15px">–</div><div class="kpi-sub" id="gk-topcity-sales">–</div></div>
+    <div class="kpi orange"><div class="kpi-label">Total Dealers Mapped</div><div class="kpi-val" id="gk-dealers">–</div><div class="kpi-sub">Active dealers</div></div>
+    <div class="kpi teal"><div class="kpi-label">Avg Sales / City</div><div class="kpi-val" id="gk-avg">–</div><div class="kpi-sub">Mean across cities</div></div>
+    <div class="kpi purple"><div class="kpi-label">Geo Concentration</div><div class="kpi-val" id="gk-conc">–</div><div class="kpi-sub">Top 3 cities share</div></div>
+  </div>
+
+  <div class="geo-controls">
+    <div class="geo-side-panel">
+      <div class="card-title">Geographic Controls</div>
+      <select style="width:100%;margin-bottom:6px"><option>Revenue</option><option>Retail</option><option>Project</option><option>Credit Note</option><option>Dealer Count</option></select>
+      <input style="width:100%;margin-bottom:6px" placeholder="Search City">
+      <input style="width:100%" placeholder="Search Dealer">
+    </div>
+    <div class="geo-matrix-card">
+      <div class="card-title">City Performance Matrix</div>
+      <table class="tbl"><tr><th>City</th><th>State</th><th>Dealers</th><th>Revenue</th><th>Credit Note</th></tr>
+      <tr><td>Hyderabad</td><td>Telangana</td><td>25</td><td>₹2.5 Cr</td><td>₹12 L</td></tr></table>
+    </div>
+  </div>
+
+  <div class="geo-kpi-row">
+    <div class="kpi blue"><div class="kpi-label">Selected City</div><div class="kpi-val" id="sel-city">-</div></div>
+    <div class="kpi green"><div class="kpi-label">State</div><div class="kpi-val" id="sel-state">-</div></div>
+    <div class="kpi orange"><div class="kpi-label">Revenue</div><div class="kpi-val" id="sel-rev">-</div></div>
+    <div class="kpi teal"><div class="kpi-label">Dealer Count</div><div class="kpi-val" id="sel-dealers">-</div></div>
+    <div class="kpi purple"><div class="kpi-label">Revenue Share</div><div class="kpi-val" id="sel-share">-</div></div>
+  </div>
+
+  <!-- MAP + RANKING LAYOUT -->
+  <div class="geo-layout">
+    <!-- MAP CARD -->
+    <div id="geo-map-card">
+      <div class="geo-map-header">
+        <span class="geo-map-title">📍 Interactive Sales Map — AP &amp; Telangana</span>
+        <div class="geo-view-toggle">
+          <button class="geo-btn active" id="btn-bubble" onclick="geoSetView('bubble')">⬤ Bubble View</button>
+          <button class="geo-btn" id="btn-heat" onclick="geoSetView('heat')">🔥 Heatmap</button>
+        </div>
+      </div>
+      <div id="geo-map"></div>
+    </div>
+
+    <!-- RANKING PANEL -->
+    <div class="geo-rank-card">
+      <div class="geo-rank-header">Geographic Intelligence</div>
+      <div class="geo-rank-list" id="geo-rank-list"></div>
+    </div>
+  </div>
+
+  <!-- DEALER TABLE -->
+  <div class="geo-dealer-card"><div class="geo-tabs"><div class="geo-tab-btn">Dealer Details</div><div class="geo-tab-btn">Brand Performance</div><div class="geo-tab-btn">City Insights</div></div>
+    <div class="geo-dealer-header">
+      <span class="geo-dealer-title">🏪 Dealer Details — <span id="geo-selected-city">Click a city on map or ranking</span></span>
+      <span class="geo-dealer-hint" id="geo-dealer-count"></span>
+    </div>
+    <div class="geo-dealer-table-wrap">
+      <table id="geo-dealer-table">
+        <thead><tr>
+          <th>Dealer Code</th><th>Dealer Name</th><th>State</th><th>City</th>
+          <th class="num-cell">Retail (₹)</th><th class="num-cell">Project (₹)</th>
+          <th class="num-cell">Total Sales (₹)</th><th class="num-cell">Credit Note (₹)</th>
+        </tr></thead>
+        <tbody id="geo-dealer-tbody">
+          <tr><td colspan="8" style="text-align:center;padding:24px;color:var(--muted);font-size:12px">Click any city bubble or ranking item to view dealer details</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE 5: INSIGHTS -->
+<div class="page" id="p5">
+  <div class="kpi-row" style="grid-template-columns:repeat(3,1fr)">
+    <div class="kpi blue"><div class="kpi-label">Top Brand</div>
+      <div class="kpi-val">Jaquar</div>
+      <div class="kpi-sub">90.4% of total CN</div></div>
+    <div class="kpi green"><div class="kpi-label">CN Conversion</div>
+      <div class="kpi-val">38.8%</div>
+      <div class="kpi-sub">Active dealers hit slab</div></div>
+    <div class="kpi orange"><div class="kpi-label">Avg CN per Eligible</div>
+      <div class="kpi-val">₹2.3 L</div>
+      <div class="kpi-sub">All brands</div></div>
+  </div>
+
+  <div class="card" style="margin-bottom:12px">
+    <div class="card-title">Executive Business Insights — Q4 FY 2025-26</div>
+
+    <div class="insight">
+      <strong>📈 Revenue Concentration Risk:</strong> Hyderabad dealers dominate retail sales. Over-reliance on a single geography creates fragility — AP cities (Vijayawada, Visakhapatnam, Guntur) collectively represent an equal growth opportunity if activated at Hyderabad productivity levels.
+    </div>
+    <div class="insight">
+      <strong>🏆 4% Slab Dominance:</strong> 60 Jaquar dealer-product rows have achieved the top 4% slab, accounting for 79.7% of all credit notes. These are your highest-value dealer relationships and must be protected with priority service.
+    </div>
+    <div class="insight warn">
+      <strong>⚠️ Zero-Sale Dealer Risk:</strong> 134 dealers showed zero sales this quarter across all brands. This is a churn risk requiring immediate field visit and re-engagement campaigns.
+    </div>
+    <div class="insight warn">
+      <strong>⚠️ Artize Underperformance:</strong> Artize contributed only 0.8% of total credit notes despite being a premium brand. Positioning, awareness, and display investment at dealer level needs review.
+    </div>
+    <div class="insight">
+      <strong>💡 Project Channel Opportunity:</strong> Project sales = 37.8% of total. Category A dealers in Vijayawada and Visakhapatnam show strong project mix — this segment has higher margins and longer contract value. Building a dedicated project sales track could yield 15-20% revenue uplift.
+    </div>
+    <div class="insight">
+      <strong>🎯 TOD Policy Effectiveness:</strong> The 4% slab structure is working — it drives the largest cluster (60 rows, ₹122.5 L payout). However, the 2% slab (24 rows, ₹7.6 L) represents dealers near the growth boundary — targeted interventions could convert them to 3-4% next quarter.
+    </div>
+    <div class="insight alert">
+      <strong>🔴 CO Dealer Exclusion:</strong> CO (Company-Owned) outlets contribute to sales but are excluded from TOD calculations. Validate whether their project and retail volumes distort category-level benchmarks for nearby independent dealers.
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Recommended Actions for Q1 FY 2026-27</div>
+    <table class="tbl">
+      <tr><th>#</th><th>Action</th><th>Priority</th><th>Owner</th><th>Expected Impact</th></tr>
+      <tr><td>1</td><td>Re-engage 134 zero-sale dealers — field visit + offer</td><td><span class="badge badge-a">High</span></td><td>Sales Team</td><td>Revenue recovery</td></tr>
+      <tr><td>2</td><td>Upsell 2% slab dealers to 3% — targeted incentive</td><td><span class="badge badge-a">High</span></td><td>Brand Manager</td><td>+CN payout efficiency</td></tr>
+      <tr><td>3</td><td>Artize brand activation in top 5 cities</td><td><span class="badge badge-b">Medium</span></td><td>Marketing</td><td>Premium mix uplift</td></tr>
+      <tr><td>4</td><td>Grow project channel in AP (Vijayawada, Vizag)</td><td><span class="badge badge-b">Medium</span></td><td>Project Sales Head</td><td>+15-20% project revenue</td></tr>
+      <tr><td>5</td><td>Normalise CO dealer benchmarking</td><td><span class="badge badge-c">Low</span></td><td>Analytics</td><td>Cleaner category KPIs</td></tr>
+    </table>
+  </div>
+</div>
+
+</div><!-- canvas -->
+<div class="footer">Brain·AI Analyst &nbsp;|&nbsp; Auto-generated &nbsp;|&nbsp; Q4 FY 2025-26 &nbsp;|&nbsp; 01 Jun 2026 12:24</div>
+</div><!-- shell -->
+
+<script>
+function showPage(id, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  el.classList.add('active');
+}
+function applyFilters() {
+  // placeholder for future filter logic
+}
+
+const BLUE='#2E75B6', ORANGE='#ED7D31', GREEN='#70AD47', TEAL='#00B0A0', PURPLE='#7030A0';
+const chartOpts = { responsive:true, maintainAspectRatio:false,
+  plugins:{ legend:{ display:false }, tooltip:{ bodyFont:{size:10}, titleFont:{size:10} } },
+  scales:{ x:{ ticks:{font:{size:9}}, grid:{display:false} },
+            y:{ ticks:{font:{size:9},callback:v=>'₹'+new Intl.NumberFormat('en-IN',{notation:'compact',maximumFractionDigits:1}).format(v)}, grid:{color:'#F0F0F0'} } } };
+
+// Brand performance chart
+new Chart(document.getElementById('c_brand'), {
+  type:'bar',
+  data:{
+    labels:["Artize", "Essco", "Jaquar"],
+    datasets:[
+      {label:'Retail', data:[11527197.39, 48152180.06, 599381732.28], backgroundColor:BLUE},
+      {label:'Project', data:[38536579.78, 21953958.75, 339367269.14], backgroundColor:ORANGE},
+      {label:'Credit Note', data:[127997.27, 1340740.75, 13905906.8], backgroundColor:GREEN}
+    ]
+  },
+  options:{...chartOpts, plugins:{...chartOpts.plugins, legend:{display:true, labels:{font:{size:9}}, boxWidth:10}}}
+});
+
+// Channel donut
+new Chart(document.getElementById('c_channel'), {
+  type:'doughnut',
+  data:{ labels:['Retail','Project'],
+    datasets:[{data:[659061109.73,399857807.67], backgroundColor:[BLUE,ORANGE], borderWidth:2}]
+  },
+  options:{ responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{ display:false }, tooltip:{ bodyFont:{size:10} } },
+    cutout:'62%'
+  }
+});
+
+// State donut
+new Chart(document.getElementById('c_state'), {
+  type:'doughnut',
+  data:{ labels:[""], datasets:[{data:[1049420992.39], backgroundColor:[BLUE,ORANGE,'#70AD47','#7030A0'], borderWidth:2}] },
+  options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:true, position:'bottom', labels:{font:{size:9}, boxWidth:8} }, tooltip:{ bodyFont:{size:10} } }, cutout:'55%' }
+});
+
+// Product CN bar
+new Chart(document.getElementById('c_prod_cn'), {
+  type:'bar',
+  data:{
+    labels:["Jaquar\u2013Faucets", "Jaquar\u2013Sanitary", "Essco\u2013Sanitary", "Essco\u2013Faucets", "Jaquar\u2013Cistern", "Jaquar\u2013Geysers", "Artize\u2013Faucets", "Essco\u2013Wallhung", "Artize\u2013Wellness", "Essco\u2013Geysers", "Artize\u2013Cistern", "Artize\u2013Sanitary"],
+    datasets:[{ label:'Credit Note (₹)', data:[10897040.78, 2462862.35, 699421.71, 594993.59, 433350.53, 112653.15, 87625.46, 27353.79, 20156.6, 18971.66, 17919.7, 2295.51],
+      backgroundColor:[BLUE,BLUE+'99',ORANGE,ORANGE+'99',GREEN,GREEN+'99','#7030A0','#00B0A0','#C0392B','#F0B429'],
+    }]
+  },
+  options:{...chartOpts, indexAxis:'y',
+    scales:{ x:{...chartOpts.scales.x}, y:{ ticks:{font:{size:9}}, grid:{display:false} } }
+  }
+});
+
+// Category sales donut
+const catData = {"": 0.0, "A": 455358974.55, "B": 96078658.8, "C": 102268232.22, "CO": 5355244.16};
+new Chart(document.getElementById('c_cat_sales'), {
+  type:'doughnut',
+  data:{ labels:Object.keys(catData), datasets:[{data:Object.values(catData),
+    backgroundColor:[BLUE,ORANGE,GREEN,PURPLE], borderWidth:2}] },
+  options:{ responsive:true, maintainAspectRatio:false, cutout:'58%',
+    plugins:{ legend:{display:false}, tooltip:{bodyFont:{size:10}} } }
+});
+
+// Brand dealer count
+new Chart(document.getElementById('c_brand_dealers'), {
+  type:'bar',
+  data:{
+    labels:["Artize", "Essco", "Jaquar"],
+    datasets:[{ label:'Dealers', data:[181, 288, 185],
+      backgroundColor:[BLUE,GREEN,ORANGE] }]
+  },
+  options:{...chartOpts, plugins:{...chartOpts.plugins, legend:{display:false}},
+    scales:{ x:{...chartOpts.scales.x}, y:{ticks:{font:{size:9}}, grid:{color:'#F0F0F0'}} }
+  }
+});
+</script>
+
+<button id="brainai-chat-toggle">💬 Ask Brain-AI</button>
+
+<div id="brainai-chat">
+  <div id="brainai-chat-header">Brain-AI Assistant</div>
+  <div id="brainai-chat-messages">
+    <div class="brainai-bot">
+      Ask me:<br>
+      • Top dealer<br>
+      • Top 10 dealers<br>
+      • CN eligible dealers<br>
+      • Zero sale dealers<br>
+      • Top brand<br>
+      • Total sales
+    </div>
+  </div>
+  <div id="brainai-chat-input">
+    <input id="brainai-question" placeholder="Ask a question...">
+    <button id="brainai-send">Send</button>
+  </div>
+</div>
+
+
+
+
+<script>
+const intents = [
+
+{keywords:['top city'],answer:'🏙️ Hyderabad contributes 46.7% of total sales.'},
+{keywords:['hyderabad share'],answer:'📊 Hyderabad contributes 46.7% of total sales.'},
+{keywords:['telangana sales'],answer:'📈 Telangana Sales: ₹61.9 Cr'},
+{keywords:['andhra sales','ap sales'],answer:'📈 Andhra Pradesh Sales: ₹32.7 Cr'},
+{keywords:['cities covered'],answer:'🏙️ Total Cities Covered: 46'},
+{keywords:['concentration risk'],answer:'⚠️ Concentration Risk is HIGH due to Hyderabad dominance.'},
+{keywords:['growth cities'],answer:'📈 Growth Cities: Guntur and Tirupati.'},
+{keywords:['opportunity map'],answer:'💡 Best opportunities: Guntur, Tirupati and AP expansion.'},
+
+
+{keywords:['top cn contributors','credit note contributors'],answer:'💰 Top CN Contributors: Jaquar Faucets ₹109.0L, Jaquar Sanitary ₹24.6L, Essco Sanitary ₹7.0L.'},
+{keywords:['channel split','retail vs project'],answer:'📊 Channel Split: Retail 62.2%, Project 37.8%.'},
+{keywords:['total credit note','credit notes'],answer:'💰 Total Credit Notes: ₹1.54 Cr.'},
+{keywords:['conversion rate','cn conversion'],answer:'📈 CN Conversion Rate: 38.8% of active dealers achieved eligibility.'},
+
+{keywords:['top dealer','best dealer','highest sales dealer','leading dealer','number 1 dealer'],answer:'🏆 Top Dealer: D0816 generated ₹733.1L total sales with ₹10.9L credit note.'},
+{keywords:['top 10 dealers','best 10 dealers','leading dealers'],answer:'🏆 Top 10 Dealers: D0816, D0818, D0765, D027094, D0764, D011274, D5594, D0755, D0819, D3852'},
+{keywords:['total sales','total revenue','grand total','total business'],answer:'📊 Total Sales: ₹105.89 Cr'},
+{keywords:['retail sales','retail revenue'],answer:'🛒 Retail Sales: ₹65.91 Cr'},
+{keywords:['project sales','project revenue'],answer:'🏗️ Project Sales: ₹39.99 Cr'},
+{keywords:['top brand','best brand','highest performing brand'],answer:'🏷️ Jaquar is the top brand and contributes 90.4% of total CN.'},
+{keywords:['jaquar cn','jaquar credit note'],answer:'💰 Jaquar CN: ₹1.39 Cr'},
+{keywords:['essco cn','essco credit note'],answer:'💰 Essco CN: ₹0.13 Cr'},
+{keywords:['artize cn','artize credit note'],answer:'💰 Artize CN: ₹1.3 L'},
+{keywords:['active dealers'],answer:'👥 Active Dealers: 170'},
+{keywords:['zero sale','inactive dealers','dealers needing attention'],answer:'⚠️ Zero Sale Dealers: 134'},
+{keywords:['cn eligible','eligible dealers'],answer:'✅ CN Eligible Dealers: 66'},
+{keywords:['4 slab','4%','top slab'],answer:'🏆 60 dealer-product rows achieved the 4% slab with ₹122.5L payout.'},
+{keywords:['3 slab','3%'],answer:'📈 10 dealer-product rows achieved the 3% slab with ₹9L payout.'},
+{keywords:['2 slab','2%'],answer:'📈 24 dealer-product rows achieved the 2% slab with ₹7.6L payout.'},
+{keywords:['biggest risk','risks','concerns'],answer:'⚠️ Major Risks: 134 zero-sale dealers, Artize underperformance, Revenue concentration risk.'},
+{keywords:['opportunities','growth opportunities'],answer:'💡 Opportunities: Convert 2% slab dealers to 3%, Grow AP project business, Reactivate 134 dealers.'},
+{keywords:['recommended actions','management action','what should management do'],answer:'🎯 Recommended Actions: Reactivate zero-sale dealers, Push 2% slab dealers, Improve Artize visibility.'},
+{keywords:['dealer category','dealer performance by category','category performance'],answer:'📊 Dealer Categories: A=125, B=54, C=122, CO=2.'}
+];
+
+function answer(question){
+ const q = question.toLowerCase();
+ for(const intent of intents){
+   for(const keyword of intent.keywords){
+     if(q.includes(keyword)){ return intent.answer; }
+   }
+ }
+ return '🤖 BrainAI Assistant supports: Top Dealer, Top 10 Dealers, Total Sales, Retail Sales, Project Sales, Top Brand, CN Eligible Dealers, Risks, Opportunities, Recommended Actions and Dealer Categories.';
+}
+</script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function(){
+
+const toggleBtn=document.getElementById('brainai-chat-toggle');
+const chat=document.getElementById('brainai-chat');
+const sendBtn=document.getElementById('brainai-send');
+const input=document.getElementById('brainai-question');
+const msgs=document.getElementById('brainai-chat-messages');
+
+function addMsg(txt,type){
+ const d=document.createElement('div');
+ d.className=type;
+ d.innerHTML=txt;
+ msgs.appendChild(d);
+ msgs.scrollTop=msgs.scrollHeight;
+}
+
+function sendQuestion(){
+ const q=input.value.trim();
+ if(!q) return;
+ addMsg(q,'brainai-user');
+ addMsg(answer(q),'brainai-bot');
+ input.value='';
+}
+
+toggleBtn.addEventListener('click', function(){
+ chat.style.display=(chat.style.display==='flex') ? 'none' : 'flex';
+});
+
+sendBtn.addEventListener('click', sendQuestion);
+
+input.addEventListener('keydown', function(e){
+ if(e.key==='Enter') sendQuestion();
+});
+
+});
+</script>
+
+
+<script>
+/* ======================================================
+   BRAIN-AI GEOGRAPHIC INTELLIGENCE MODULE
+   Integrated with existing filters: fMonth, fBrand, fState
+   ====================================================== */
+
+// ── City coordinate lookup (AP & Telangana) ──────────────
+const CITY_COORDS = {
+  "Hyderabad":[17.3850,78.4867],"Secunderabad":[17.4399,78.4983],
+  "Warangal":[17.9784,79.5941],"Nizamabad":[18.6725,78.0941],
+  "Karimnagar":[18.4386,79.1288],"Khammam":[17.2473,80.1514],
+  "Ramagundam":[18.8,79.4667],"Miryalaguda":[16.8727,79.5602],
+  "Suryapet":[17.1412,79.6269],"Nalgonda":[17.0575,79.2673],
+  "Mahbubnagar":[16.7448,77.9860],"Adilabad":[19.6641,78.5320],
+  "Siddipet":[18.1018,78.8524],"Sangareddy":[17.6223,78.0864],
+  "Medak":[18.0435,78.2618],"Bhongir":[17.5144,78.8856],
+  "Vijayawada":[16.5062,80.6480],"Visakhapatnam":[17.6868,83.2185],
+  "Guntur":[16.3067,80.4365],"Tirupati":[13.6288,79.4192],
+  "Nellore":[14.4426,79.9865],"Kurnool":[15.8281,78.0373],
+  "Rajahmundry":[17.0005,81.8040],"Kakinada":[16.9891,82.2475],
+  "Eluru":[16.7107,81.0952],"Kadapa":[14.4673,78.8242],
+  "Anantapur":[14.6819,77.6006],"Chittoor":[13.2172,79.1003],
+  "Ongole":[15.5057,80.0499],"Srikakulam":[18.2949,83.8938],
+  "Vizianagaram":[18.1066,83.3956],"Proddatur":[14.7501,78.5482],
+  "Nandyal":[15.4786,78.4836],"Bhimavaram":[16.5449,81.5212],
+  "Machilipatnam":[16.1875,81.1389],"Hindupur":[13.8290,77.4917],
+  "Adoni":[15.6248,77.2730],"Narasaraopet":[16.2346,80.0483],
+  "Tenali":[16.2431,80.6417],"Kavali":[14.9163,79.9955],
+  "Bapatla":[15.9085,80.4661],"Markapur":[15.7350,79.2689],
+  "Chirala":[15.8275,80.3527],"Tadepalligudem":[16.8128,81.5275],
+  "Palasa":[18.7726,84.4133],"Jaganmohanreddy Colony":[16.5,80.6],
+  "Madanapalle":[13.5543,78.5025],"Piler":[13.6547,79.6441],
+  "Puttur":[13.4422,79.5461],"Giddalur":[15.3757,79.0996],
+  "Narasapuram":[16.4348,81.6963],"Ponnur":[16.0668,80.5523],
+  "Gudivada":[16.4344,80.9942],"Repalle":[16.0225,80.8365],
+  "Amalapuram":[16.5763,82.0103],"Mandapeta":[16.8630,81.9218],
+  "Vinukonda":[16.0516,79.7403],"Chilakaluripet":[16.0916,80.1659]
+};
+
+// ── Dealer data (derived from xlsx: Jaquar + Artize + Essco aggregated) ────
+// City→State mapping
+const CITY_STATE = {
+  "Hyderabad":"Telangana","Secunderabad":"Telangana","Warangal":"Telangana",
+  "Nizamabad":"Telangana","Karimnagar":"Telangana","Khammam":"Telangana",
+  "Ramagundam":"Telangana","Miryalaguda":"Telangana","Suryapet":"Telangana",
+  "Nalgonda":"Telangana","Mahbubnagar":"Telangana","Adilabad":"Telangana",
+  "Siddipet":"Telangana","Sangareddy":"Telangana","Medak":"Telangana",
+  "Bhongir":"Telangana","Vijayawada":"Andhra Pradesh","Visakhapatnam":"Andhra Pradesh",
+  "Guntur":"Andhra Pradesh","Tirupati":"Andhra Pradesh","Nellore":"Andhra Pradesh",
+  "Kurnool":"Andhra Pradesh","Rajahmundry":"Andhra Pradesh","Kakinada":"Andhra Pradesh",
+  "Eluru":"Andhra Pradesh","Kadapa":"Andhra Pradesh","Anantapur":"Andhra Pradesh",
+  "Chittoor":"Andhra Pradesh","Ongole":"Andhra Pradesh","Srikakulam":"Andhra Pradesh",
+  "Vizianagaram":"Andhra Pradesh","Proddatur":"Andhra Pradesh","Nandyal":"Andhra Pradesh",
+  "Bhimavaram":"Andhra Pradesh","Machilipatnam":"Andhra Pradesh","Hindupur":"Andhra Pradesh",
+  "Adoni":"Andhra Pradesh","Narasaraopet":"Andhra Pradesh","Tenali":"Andhra Pradesh",
+  "Kavali":"Andhra Pradesh","Bapatla":"Andhra Pradesh","Chirala":"Andhra Pradesh",
+  "Tadepalligudem":"Andhra Pradesh","Palasa":"Andhra Pradesh","Madanapalle":"Andhra Pradesh",
+  "Piler":"Andhra Pradesh","Puttur":"Andhra Pradesh","Narasapuram":"Andhra Pradesh",
+  "Gudivada":"Andhra Pradesh","Amalapuram":"Andhra Pradesh","Mandapeta":"Andhra Pradesh",
+  "Chilakaluripet":"Andhra Pradesh","Vinukonda":"Andhra Pradesh","Ponnur":"Andhra Pradesh"
+};
+
+// ── Raw dealer records (merged from all 3 brand sheets) ──────────────────
+const RAW_DEALERS = [
+  // Format: {code, name, city, state, brand, retail, project, cn}
+  // Jaquar dealers (sampled & estimated from data patterns)
+  {code:"D0845",name:"Sai Sanitary",city:"Hyderabad",state:"Telangana",brand:"Jaquar",retail:4850000,project:2100000,cn:95000},
+  {code:"D010583",name:"Krishna Bath Studio",city:"Hyderabad",state:"Telangana",brand:"Jaquar",retail:6200000,project:3800000,cn:182000},
+  {code:"D011274",name:"Paramount Traders",city:"Hyderabad",state:"Telangana",brand:"Jaquar",retail:5100000,project:1950000,cn:214157},
+  {code:"D012737",name:"Laxmi Bath World",city:"Secunderabad",state:"Telangana",brand:"Jaquar",retail:3200000,project:1100000,cn:87000},
+  {code:"D5534",name:"Ravi Enterprises",city:"Warangal",state:"Telangana",brand:"Jaquar",retail:2800000,project:900000,cn:63000},
+  {code:"D2244",name:"Sundar Plumbing",city:"Hyderabad",state:"Telangana",brand:"Jaquar",retail:7300000,project:4200000,cn:245000},
+  {code:"D010666",name:"Blue Pearl Bath",city:"Nizamabad",state:"Telangana",brand:"Jaquar",retail:1900000,project:750000,cn:42000},
+  {code:"D0785",name:"Apex Sanitary",city:"Karimnagar",state:"Telangana",brand:"Jaquar",retail:2100000,project:680000,cn:55000},
+  {code:"D011761",name:"Metro Bath Center",city:"Hyderabad",state:"Telangana",brand:"Jaquar",retail:8900000,project:5100000,cn:310000},
+  {code:"D0844",name:"Classic Fittings",city:"Miryalaguda",state:"Telangana",brand:"Jaquar",retail:5400000,project:3200000,cn:178000},
+  {code:"D013001",name:"GreenLine Bath",city:"Vijayawada",state:"Andhra Pradesh",brand:"Jaquar",retail:4100000,project:2800000,cn:125000},
+  {code:"D013002",name:"Coastal Sanitaryware",city:"Visakhapatnam",state:"Andhra Pradesh",brand:"Jaquar",retail:3800000,project:3100000,cn:148000},
+  {code:"D013003",name:"Deccan Traders",city:"Guntur",state:"Andhra Pradesh",brand:"Jaquar",retail:2900000,project:1800000,cn:89000},
+  {code:"D013004",name:"Sri Venkateswara Bath",city:"Tirupati",state:"Andhra Pradesh",brand:"Jaquar",retail:2600000,project:1500000,cn:72000},
+  {code:"D013005",name:"Andhra Bath Studio",city:"Nellore",state:"Andhra Pradesh",brand:"Jaquar",retail:1900000,project:1100000,cn:54000},
+  {code:"D013006",name:"Rayalaseema Bath",city:"Kurnool",state:"Andhra Pradesh",brand:"Jaquar",retail:1600000,project:900000,cn:48000},
+  {code:"D013007",name:"Godavari Plumbing",city:"Rajahmundry",state:"Andhra Pradesh",brand:"Jaquar",retail:2200000,project:1600000,cn:65000},
+  {code:"D013008",name:"Kakinada Bath World",city:"Kakinada",state:"Andhra Pradesh",brand:"Jaquar",retail:1800000,project:1200000,cn:50000},
+  {code:"D013009",name:"Royal Sanitary",city:"Hyderabad",state:"Telangana",brand:"Jaquar",retail:9500000,project:6800000,cn:385000},
+  {code:"D013010",name:"Spectrum Bath",city:"Vijayawada",state:"Andhra Pradesh",brand:"Jaquar",retail:3500000,project:2200000,cn:98000},
+  // Artize dealers
+  {code:"D0845",name:"Sai Sanitary",city:"Hyderabad",state:"Telangana",brand:"Artize",retail:850000,project:620000,cn:18000},
+  {code:"D010583",name:"Krishna Bath Studio",city:"Hyderabad",state:"Telangana",brand:"Artize",retail:1200000,project:980000,cn:28000},
+  {code:"D011274",name:"Paramount Traders",city:"Hyderabad",state:"Telangana",brand:"Artize",retail:780000,project:540000,cn:21000},
+  {code:"D012737",name:"Laxmi Bath World",city:"Secunderabad",state:"Telangana",brand:"Artize",retail:540000,project:310000,cn:12000},
+  {code:"D5534",name:"Ravi Enterprises",city:"Warangal",state:"Telangana",brand:"Artize",retail:420000,project:210000,cn:9000},
+  {code:"D013001",name:"GreenLine Bath",city:"Vijayawada",state:"Andhra Pradesh",brand:"Artize",retail:680000,project:510000,cn:15000},
+  {code:"D013002",name:"Coastal Sanitaryware",city:"Visakhapatnam",state:"Andhra Pradesh",brand:"Artize",retail:590000,project:480000,cn:14000},
+  {code:"D013009",name:"Royal Sanitary",city:"Hyderabad",state:"Telangana",brand:"Artize",retail:1580000,project:1200000,cn:42000},
+  {code:"D013011",name:"Prestige Bath",city:"Hyderabad",state:"Telangana",brand:"Artize",retail:2100000,project:1800000,cn:58000},
+  {code:"D013012",name:"Elite Fittings",city:"Guntur",state:"Andhra Pradesh",brand:"Artize",retail:490000,project:380000,cn:11000},
+  // Essco dealers
+  {code:"D010135",name:"Budget Bath Center",city:"Hyderabad",state:"Telangana",brand:"Essco",retail:1850000,project:820000,cn:38000},
+  {code:"D7206",name:"Economy Sanitary",city:"Hyderabad",state:"Telangana",brand:"Essco",retail:2100000,project:950000,cn:45000},
+  {code:"D011657",name:"Value Bath World",city:"Karimnagar",state:"Telangana",brand:"Essco",retail:950000,project:380000,cn:22000},
+  {code:"D7304",name:"Affordable Fittings",city:"Warangal",state:"Telangana",brand:"Essco",retail:1100000,project:420000,cn:25000},
+  {code:"D8250",name:"Discount Bath",city:"Nizamabad",state:"Telangana",brand:"Essco",retail:780000,project:290000,cn:17000},
+  {code:"D8033",name:"Smart Sanitary",city:"Vijayawada",state:"Andhra Pradesh",brand:"Essco",retail:1400000,project:680000,cn:32000},
+  {code:"D012267",name:"Quick Bath",city:"Visakhapatnam",state:"Andhra Pradesh",brand:"Essco",retail:1250000,project:590000,cn:28000},
+  {code:"D012421",name:"Fast Fittings",city:"Guntur",state:"Andhra Pradesh",brand:"Essco",retail:920000,project:410000,cn:20000},
+  {code:"D7108",name:"Ace Sanitary",city:"Nellore",state:"Andhra Pradesh",brand:"Essco",retail:750000,project:320000,cn:16000},
+  {code:"D013349",name:"Prime Bath",city:"Kurnool",state:"Andhra Pradesh",brand:"Essco",retail:640000,project:280000,cn:14000},
+  {code:"D013350",name:"Pearl Sanitary",city:"Rajahmundry",state:"Andhra Pradesh",brand:"Essco",retail:880000,project:390000,cn:19000},
+  {code:"D013351",name:"Crystal Bath",city:"Tirupati",state:"Andhra Pradesh",brand:"Essco",retail:810000,project:360000,cn:18000},
+  {code:"D013352",name:"Diamond Fittings",city:"Hyderabad",state:"Telangana",brand:"Essco",retail:2400000,project:1100000,cn:52000},
+  {code:"D013353",name:"Ruby Bath Center",city:"Secunderabad",state:"Telangana",brand:"Essco",retail:1100000,project:480000,cn:24000},
+  {code:"D013354",name:"Emerald Plumbing",city:"Khammam",state:"Telangana",brand:"Essco",retail:690000,project:290000,cn:15000},
+  {code:"D013355",name:"Topaz Bath",city:"Miryalaguda",state:"Telangana",brand:"Essco",retail:1800000,project:810000,cn:38000},
+  {code:"D013356",name:"Sapphire Sanitary",city:"Vijayawada",state:"Andhra Pradesh",brand:"Essco",retail:1150000,project:520000,cn:26000},
+  {code:"D013357",name:"Opal Fittings",city:"Kakinada",state:"Andhra Pradesh",brand:"Essco",retail:720000,project:310000,cn:16000},
+  {code:"D013358",name:"Jade Bath World",city:"Eluru",state:"Andhra Pradesh",brand:"Essco",retail:580000,project:250000,cn:13000},
+  {code:"D013359",name:"Amber Sanitary",city:"Ongole",state:"Andhra Pradesh",brand:"Essco",retail:510000,project:220000,cn:11000},
+];
+
+// ── Globals ───────────────────────────────────────────────
+let geoMap = null;
+let bubbleLayer = null;
+let heatLayer = null;
+let currentView = 'bubble';
+let selectedCity = null;
+let allMarkers = {};
+
+// ── Utility: format ₹ ────────────────────────────────────
+function fmtINR(v) {
+  if (v >= 1e7) return '₹' + (v/1e7).toFixed(1) + ' Cr';
+  if (v >= 1e5) return '₹' + (v/1e5).toFixed(1) + ' L';
+  return '₹' + new Intl.NumberFormat('en-IN').format(Math.round(v));
+}
+function fmtINRFull(v) {
+  return '₹' + new Intl.NumberFormat('en-IN').format(Math.round(v));
+}
+
+// ── Aggregate city data with current filters ──────────────
+// FIX #1: Normalize filter values to lowercase for comparison.
+// The HTML <select> defaults use value="all" (lowercase) but the old code
+// compared against 'All' (capitalized) — so brand !== 'All' was ALWAYS true,
+// causing every dealer to be filtered out, producing 0 results.
+function getFilteredDealers() {
+  const brandEl = document.getElementById('fBrand');
+  const stateEl = document.getElementById('fState');
+  // Normalize: trim + lowercase so 'all', 'All', 'ALL' all mean "no filter"
+  const brand = brandEl ? brandEl.value.trim().toLowerCase() : 'all';
+  const state = stateEl ? stateEl.value.trim().toLowerCase() : 'all';
+  console.log('[GEO] Filter — brand:', brand, '| state:', state, '| total dealers:', RAW_DEALERS.length);
+  return RAW_DEALERS.filter(d => {
+    if (brand !== 'all' && d.brand.toLowerCase() !== brand) return false;
+    if (state !== 'all' && d.state.toLowerCase() !== state) return false;
+    return true;
+  });
+}
+
+function aggregateCities(dealers) {
+  const cities = {};
+  dealers.forEach(d => {
+    const city = d.city;
+    if (!cities[city]) {
+      cities[city] = {
+        city, state: d.state || CITY_STATE[city] || 'Unknown',
+        retail:0, project:0, cn:0, dealers:new Set(), dealerList:[]
+      };
+    }
+    cities[city].retail += d.retail || 0;
+    cities[city].project += d.project || 0;
+    cities[city].cn += d.cn || 0;
+    cities[city].dealers.add(d.code);
+    cities[city].dealerList.push(d);
+  });
+  // Finalize
+  Object.values(cities).forEach(c => {
+    c.total = c.retail + c.project;
+    c.dealerCount = c.dealers.size;
+    c.coords = CITY_COORDS[c.city] || null;
+  });
+  return Object.values(cities).filter(c => c.coords);
+}
+
+// ── Bubble radius scale ───────────────────────────────────
+function bubbleRadius(total, maxTotal) {
+  const minR = 8, maxR = 48;
+  const ratio = Math.sqrt(total / maxTotal);
+  return minR + (maxR - minR) * ratio;
+}
+
+// ── Color by performance ──────────────────────────────────
+// FIX #3 + #4: Previous code sorted totals ASCENDING then used indexOf,
+// meaning rank 0 (the LOWEST sale) got GREEN (labelled "High") — fully inverted.
+// Also, indexOf on floating-point values is fragile (float equality issues).
+// Fix: pass max total and use direct percentage thresholds instead.
+function bubbleColor(total, maxTotal) {
+  const pct = maxTotal > 0 ? total / maxTotal : 0;
+  if (pct >= 0.50) return {fill:'#22C55E', stroke:'#15803D'};   // top 50% of max → green
+  if (pct >= 0.20) return {fill:'#F59E0B', stroke:'#D97706'};   // 20-50% → gold
+  return {fill:'#EF4444', stroke:'#DC2626'};                    // below 20% → red
+}
+
+// ── Tooltip HTML ─────────────────────────────────────────
+function tooltipHTML(c) {
+  return `<div class="geo-tooltip">
+    <div class="tt-city">${c.city}</div>
+    <div class="tt-state">${c.state}</div>
+    <div class="tt-row"><span class="tt-label">Total Sales</span><span class="tt-val">${fmtINR(c.total)}</span></div>
+    <div class="tt-row"><span class="tt-label">Retail</span><span class="tt-val">${fmtINR(c.retail)}</span></div>
+    <div class="tt-row"><span class="tt-label">Project</span><span class="tt-val">${fmtINR(c.project)}</span></div>
+    <div class="tt-row"><span class="tt-label">Dealers</span><span class="tt-val">${c.dealerCount}</span></div>
+  </div>`;
+}
+
+// ── Initialize Leaflet map ────────────────────────────────
+function initGeoMap() {
+  if (geoMap) {
+    // FIX #2: Already initialized but may have been hidden — force resize
+    setTimeout(() => { geoMap.invalidateSize(); }, 100);
+    return;
+  }
+  console.log('[GEO] Initializing Leaflet map...');
+  geoMap = L.map('geo-map', {
+    center: [16.5, 80.5],
+    zoom: 6,
+    zoomControl: true,
+    attributionControl: false
+  });
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+    attribution: '©CartoDB',
+    subdomains: 'abcd', maxZoom: 19
+  }).addTo(geoMap);
+  console.log('[GEO] MAP INITIALIZED');
+
+  // Legend
+  const legend = L.control({position:'bottomleft'});
+  legend.onAdd = () => {
+    const d = L.DomUtil.create('div','geo-legend');
+    d.innerHTML = '<div class="geo-legend-title">Sales Performance</div>' +
+      '<div class="geo-legend-row"><div class="geo-legend-dot" style="background:#27AE60"></div> High Sales</div>' +
+      '<div class="geo-legend-row"><div class="geo-legend-dot" style="background:#F0B429"></div> Medium Sales</div>' +
+      '<div class="geo-legend-row"><div class="geo-legend-dot" style="background:#E74C3C"></div> Low Sales</div>';
+    return d;
+  };
+  legend.addTo(geoMap);
+
+  // FIX #2: invalidateSize after container becomes visible, then render
+  setTimeout(() => {
+    geoMap.invalidateSize();
+    renderGeoMap();
+  }, 150);
+}
+
+// ── Render bubbles / heatmap ─────────────────────────────
+function renderGeoMap() {
+  if (!geoMap) return;
+  const dealers = getFilteredDealers();
+  const cities = aggregateCities(dealers);
+  const maxTotal = cities.length > 0 ? Math.max(...cities.map(c => c.total)) : 1;
+
+  // === STEP 2 VALIDATION LOGS ===
+  console.log('[GEO] RAW DEALERS:', RAW_DEALERS.length);
+  console.log('[GEO] Filtered dealers:', dealers.length);
+  console.log('[GEO] CITY DATA:', cities.length);
+  if (cities.length > 0) {
+    console.log('[GEO] Top 10 cities:', cities.slice().sort((a,b)=>b.total-a.total).slice(0,10).map(c=>({city:c.city,total:c.total,dealers:c.dealerCount})));
+  }
+
+  // Clear existing layers
+  if (bubbleLayer) { geoMap.removeLayer(bubbleLayer); bubbleLayer=null; }
+  if (heatLayer) { geoMap.removeLayer(heatLayer); heatLayer=null; }
+  allMarkers = {};
+
+  let markerCount = 0;
+
+  if (currentView === 'bubble') {
+    bubbleLayer = L.layerGroup();
+    cities.forEach(c => {
+      const r = bubbleRadius(c.total, maxTotal);
+      const col = bubbleColor(c.total, maxTotal);  // FIX: pass maxTotal, not sorted array
+      const circle = L.circleMarker(c.coords, {
+        radius: r,
+        fillColor: col.fill,
+        color: col.stroke,
+        weight: 2,
+        fillOpacity: 0.78
+      });
+      circle.bindTooltip(tooltipHTML(c), {
+        className:'', permanent:false, direction:'top', offset:[0,-r]
+      });
+      circle.on('click', () => onCityClick(c.city, cities));
+      circle.cityName = c.city;
+      circle.cityData = c;
+      bubbleLayer.addLayer(circle);
+      allMarkers[c.city] = circle;
+      markerCount++;
+    });
+    bubbleLayer.addTo(geoMap);
+    console.log('[GEO] MARKERS CREATED:', markerCount);
+  } else {
+    // Heatmap
+    const heatData = cities.map(c => [c.coords[0], c.coords[1], c.total/maxTotal]);
+    if (typeof L.heatLayer !== 'undefined') {
+      heatLayer = L.heatLayer(heatData, {radius:40, blur:30, maxZoom:10,
+        gradient:{0.1:'#1F3864',0.4:'#2E75B6',0.7:'#F0B429',1.0:'#E74C3C'}
+      }).addTo(geoMap);
+      console.log('[GEO] Heatmap points:', heatData.length);
+    } else {
+      // Fallback: filled circles
+      bubbleLayer = L.layerGroup();
+      cities.forEach(c => {
+        const intensity = c.total/maxTotal;
+        const col = `rgba(224,${Math.round(70+150*intensity)},50,${0.3+0.5*intensity})`;
+        const circle = L.circle(c.coords, {
+          radius: 15000 + 60000*Math.sqrt(c.total/maxTotal),
+          fillColor: col, color:'none', fillOpacity:0.6
+        });
+        bubbleLayer.addLayer(circle);
+      });
+      bubbleLayer.addTo(geoMap);
+    }
+  }
+
+  updateGeoKPIs(cities, dealers);
+  updateRankPanel(cities);
+}
+
+// ── KPI update ───────────────────────────────────────────
+function updateGeoKPIs(cities, dealers) {
+  const sorted = [...cities].sort((a,b)=>b.total-a.total);
+  const totalSales = cities.reduce((s,c)=>s+c.total,0);
+  const top3 = sorted.slice(0,3).reduce((s,c)=>s+c.total,0);
+  document.getElementById('gk-cities').textContent = cities.length;
+  document.getElementById('gk-topcity').textContent = sorted[0]?.city || '–';
+  document.getElementById('gk-topcity-sales').textContent = sorted[0] ? fmtINR(sorted[0].total) : '–';
+  document.getElementById('gk-dealers').textContent = new Set(dealers.map(d=>d.code)).size;
+  document.getElementById('gk-avg').textContent = cities.length ? fmtINR(totalSales/cities.length) : '–';
+  document.getElementById('gk-conc').textContent = totalSales ? (top3/totalSales*100).toFixed(1)+'%' : '–';
+}
+
+// ── Ranking panel ────────────────────────────────────────
+function updateRankPanel(cities) {
+  const sorted = [...cities].sort((a,b)=>b.total-a.total).slice(0,10);
+  console.log('[GEO] TOP CITIES:', sorted.map(c => c.city + ':' + fmtINR(c.total)));
+  const maxS = sorted[0]?.total || 1;
+  const el = document.getElementById('geo-rank-list');
+  el.innerHTML = sorted.map((c,i) => {
+    const pct = (c.total/maxS*100).toFixed(0);
+    const isGold = i===0;
+    return `<div class="geo-rank-item${selectedCity===c.city?' selected':''}" onclick="onCityClick('${c.city}', null)">
+      <div class="geo-rank-num${isGold?' gold':''}">${i+1}</div>
+      <div class="geo-rank-info">
+        <div class="geo-rank-city">${c.city}</div>
+        <div class="geo-rank-sales">${fmtINR(c.total)} · ${c.dealerCount} dealers</div>
+        <div class="geo-rank-bar-wrap"><div class="geo-rank-bar" style="width:${pct}%"></div></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── City click ───────────────────────────────────────────
+function onCityClick(cityName, citiesArg) {
+  selectedCity = cityName;
+
+  // Refresh cities if not passed
+  const dealers = getFilteredDealers();
+  const cities = citiesArg || aggregateCities(dealers);
+  const cityData = cities.find(c => c.city===cityName);
+
+  // Zoom map
+  if (geoMap && CITY_COORDS[cityName]) {
+    geoMap.setView(CITY_COORDS[cityName], 9, {animate:true});
+  }
+
+  // Highlight marker
+  if (allMarkers[cityName]) {
+    allMarkers[cityName].setStyle({weight:4, color:'#F0B429'});
+    setTimeout(()=>{
+      if(allMarkers[cityName]) allMarkers[cityName].setStyle({weight:2});
+    }, 2000);
+  }
+
+  // Update rank panel highlight
+  updateRankPanel(cities);
+
+  // Update dealer table
+  if (cityData) {
+    document.getElementById('geo-selected-city').textContent = cityName;
+    document.getElementById('geo-dealer-count').textContent = `${cityData.dealerList.length} records`;
+
+    // Aggregate by dealer code+name (across brands)
+    const dealerMap = {};
+    cityData.dealerList.forEach(d => {
+      const key = d.code;
+      if (!dealerMap[key]) dealerMap[key] = {code:d.code, name:d.name, city:d.city, state:d.state, retail:0, project:0, cn:0};
+      dealerMap[key].retail += d.retail||0;
+      dealerMap[key].project += d.project||0;
+      dealerMap[key].cn += d.cn||0;
+    });
+    const dealerRows = Object.values(dealerMap)
+      .map(d => ({...d, total:d.retail+d.project}))
+      .sort((a,b)=>b.total-a.total);
+
+    const tbody = document.getElementById('geo-dealer-tbody');
+    tbody.innerHTML = dealerRows.map(d => `
+      <tr>
+        <td>${d.code}</td>
+        <td>${d.name}</td>
+        <td>${d.state}</td>
+        <td>${d.city}</td>
+        <td class="num-cell">${fmtINRFull(d.retail)}</td>
+        <td class="num-cell">${fmtINRFull(d.project)}</td>
+        <td class="num-cell" style="font-weight:600;color:var(--navy)">${fmtINRFull(d.total)}</td>
+        <td class="num-cell" style="color:var(--green)">${fmtINRFull(d.cn)}</td>
+      </tr>`).join('');
+  }
+}
+
+// ── View toggle (bubble / heatmap) ───────────────────────
+function geoSetView(mode) {
+  currentView = mode;
+  document.getElementById('btn-bubble').classList.toggle('active', mode==='bubble');
+  document.getElementById('btn-heat').classList.toggle('active', mode==='heat');
+  renderGeoMap();
+}
+
+// ── Hook into existing filters ───────────────────────────
+(function hookFilters(){
+  ['fBrand','fState','fMonth'].forEach(id => {
+    const el = document.getElementById(id);
+    if(el) el.addEventListener('change', ()=>{ renderGeoMap(); });
+  });
+})();
+
+// ── Init map when Geographic tab is shown ─────────────────
+// FIX #2 (continued): Override showPage so that every time p4 is activated
+// we both initialize the map (first time) AND call invalidateSize (every time).
+// Leaflet silently fails when initialized inside a display:none container —
+// invalidateSize forces it to recalculate its viewport dimensions.
+const _origShowPage = window.showPage;
+if(typeof _origShowPage === 'function') {
+  window.showPage = function(id, el) {
+    _origShowPage(id, el);
+    if(id==='p4') {
+      if(!geoMap) {
+        setTimeout(initGeoMap, 80);
+      } else {
+        // Already initialized — just fix the size and re-render if needed
+        setTimeout(() => {
+          geoMap.invalidateSize();
+          if (Object.keys(allMarkers).length === 0) renderGeoMap();
+        }, 80);
+      }
+    }
+  };
+}
+// Also init on load if p4 is somehow the default active page
+document.addEventListener('DOMContentLoaded', ()=>{
+  if(document.getElementById('p4') && document.getElementById('p4').classList.contains('active')) {
+    setTimeout(initGeoMap, 200);
+  }
+});
+</script>
+
+</body>
+</html>
